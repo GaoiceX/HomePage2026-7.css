@@ -189,4 +189,4 @@ SOFTWARE.
 
 ---
 
-*Made with ❤️ by Gaoice*
+*Made with ❤️ by Gaoice & Deepseek V4 Pro*
