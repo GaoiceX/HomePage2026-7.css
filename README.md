@@ -2,7 +2,7 @@
 
 一个基于 **7.css** 框架构建的 Windows 7 Aero 风格个人主页。带有毛玻璃窗口、动态天气壁纸、Win 7 登录界面动画、中英文国际化等功能。
 
-![Preview](./acc-frame.8481679a.webp)
+![Preview](./demo.jpeg)
 
 ---
 
