@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gaoice - Personal Homepage">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍃</text></svg>">
+  <title>Gaoice - Welcome</title>
+  <meta name="skip-login" content="0">
+  <link rel="stylesheet" href="7.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ===== Win 7 登录界面 ===== -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-bg" id="loginBg"></div>
+    <div class="login-glass"></div>
+    <div class="login-content">
+      <div class="login-avatar-wrapper">
+        <img src="acc-frame.8481679a.webp" class="login-avatar-frame" alt="">
+        <!-- 替换为你自己的头像图片，尺寸建议 160x160 以上 -->
+        <img src="acc-frame.8481679a.webp" class="login-avatar-img" alt="avatar" onerror="this.style.display='none'">
+      </div>
+      <div class="login-username">Gaoice</div>
+      <div class="login-status" id="loginStatus">
+        <button class="login-btn" id="loginBtn" onclick="startLogin()" data-i18n="login.login">登录</button>
+        <div class="login-progress" id="loginProgress" style="display:none;">
+          <div class="login-starting-text">Starting Gaoice</div>
+          <br>
+          <div role="progressbar" class="marquee"></div>
+        </div>
+      </div>
+      <div class="login-edition">Gaoice Server 2026</div>
+    </div>
+  </div>
+
+  <div class="desktop" id="desktop" style="display:none;">
+    <!-- 桌面背景（photo由JS按天气加载，overlay叠加特效） -->
+    <div class="desktop-bg" id="desktopBg">
+      <div class="bg-overlay" id="bgOverlay">
+        <div class="stars"></div>
+      </div>
+    </div>
+
+    <!-- ===== 天气小部件（和风天气） ===== -->
+    <div class="gadget gadget-weather" id="gadgetWeather">
+      <div class="gadget-header" data-i18n="weather.title">天气</div>
+      <div class="gadget-body">
+        <div class="weather-loading" id="weatherLoading" data-i18n="weather.loading">正在获取天气...</div>
+        <div class="weather-error" id="weatherError" style="display:none;" data-i18n="weather.error">获取天气失败</div>
+        <div class="weather-content" id="weatherContent" style="display:none;">
+
+          <!-- 当前天气 -->
+          <div class="weather-current">
+            <div class="weather-main-row">
+              <span class="weather-icon" id="weatherIcon">&#9925;</span>
+              <span class="weather-temp" id="weatherTemp">--</span>
+            </div>
+            <div class="weather-desc" id="weatherDesc">--</div>
+            <div class="weather-location" id="weatherLocation">--</div>
+            <div class="weather-details">
+              <span><span data-i18n="weather.feels">体感</span> <span id="weatherFeels">--</span></span>
+              <span><span data-i18n="weather.humidity">湿度</span> <span id="weatherHumidity">--</span></span>
+              <span><span data-i18n="weather.wind">风</span> <span id="weatherWind">--</span></span>
+            </div>
+          </div>
+
+          <!-- 空气质量 -->
+          <div class="weather-section" id="secAqi">
+            <div class="weather-section-title" data-i18n="weather.aqi">空气质量</div>
+            <div class="weather-section-body" id="weatherAqi">--</div>
+          </div>
+
+          <!-- 分钟降水 -->
+          <div class="weather-section" id="secMinutely">
+            <div class="weather-section-title" data-i18n="weather.minutely">分钟降水</div>
+            <div class="weather-section-body" id="weatherMinutely">--</div>
+          </div>
+
+          <!-- 天气预报（3天） -->
+          <div class="weather-section" id="secForecast">
+            <div class="weather-section-title" data-i18n="weather.forecast">天气预报</div>
+            <div class="weather-section-body forecast-row" id="weatherForecast"></div>
+          </div>
+
+          <!-- 天文 -->
+          <div class="weather-section" id="secAstronomy">
+            <div class="weather-section-title" data-i18n="weather.astronomy">天文</div>
+            <div class="weather-section-body" id="weatherAstronomy">--</div>
+          </div>
+
+          <!-- 生活指数 -->
+          <div class="weather-section" id="secIndices">
+            <div class="weather-section-title" data-i18n="weather.indices">生活指数</div>
+            <div class="weather-section-body indices-grid" id="weatherIndices"></div>
+          </div>
+
+          <!-- 天气预警 -->
+          <div class="weather-section" id="secWarning" style="display:none;">
+            <div class="weather-section-title" style="color:#ffcc00;">&#9888; <span data-i18n="weather.warning">预警</span></div>
+            <div class="weather-section-body" id="weatherWarning"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 窗口：关于我 ===== -->
+    <div class="window glass window-show" id="window-about" style="max-width: 720px; width: 720px;">
+      <div class="title-bar">
+        <div class="title-bar-text" data-i18n="about.title">关于我 - About</div>
+        <div class="title-bar-controls">
+          <button aria-label="Minimize" onclick="minimizeWindow('window-about')"></button>
+          <button aria-label="Maximize"></button>
+          <button aria-label="Close" onclick="closeWindow('window-about')"></button>
+        </div>
+      </div>
+      <div class="window-body has-space">
+        <div class="about-content">
+          <div class="about-header">
+            <!-- 替换为你自己的头像图片 -->
+            <img src="acc-frame.8481679a.webp" alt="Gaoice" class="about-avatar" onerror="this.style.display='none'">
+            <div style="flex:1;">
+              <h2 class="about-name">Gaoice</h2>
+              <p class="about-meta" data-i18n="about.meta">网络与新媒体专业 · 蒟蒻开发者</p>
+              <blockquote class="about-quote" data-i18n="about.quote">
+                "我知我新，未知的世界多么惊艳"
+              </blockquote>
+            </div>
+          </div>
+          <fieldset>
+            <legend data-i18n="about.bio.title">个人简介</legend>
+            <p data-i18n="about.bio.p1">一个大二学生，网络与新媒体专业在读，是一个爱好音乐游戏的个人开发者。</p>
+            <p data-i18n="about.bio.p2">对美术设计，程序设计，数字媒体相关内容都很感兴趣，梦想是能做出能感动人心的游戏。</p>
+            <p data-i18n="about.bio.p3">目前为 Phigros 工作，为 Phigros:Glaciaxion World 同人游戏制作官方网站、游戏程序本体、用户界面和视频相关工作。</p>
+          </fieldset>
+          <fieldset>
+            <legend data-i18n="about.play.title">玩什么？</legend>
+            <p data-i18n="about.play.p1">音游类就是Phigros，现在主要在打OSU!Mania（4K）</p><img src="https://osu-sig.s23.moe/card?user=Gaoice&mode=mania&animation=true" style="width:100%; max-width:400px; margin:12px 0;" onerror="this.style.display='none'">
+            <p data-i18n="about.play.p2">之前玩过光遇，LOL，BA，现在日常玩玩明日方舟和终末地、GTA，有时候玩下鸣潮</p>
+          </fieldset>
+          <fieldset>
+            <legend data-i18n="about.study.title">学什么？</legend>
+            <p data-i18n="about.study.p1">正如你所见，我在大学里的专业是网络与新媒体，属于文科类下的新闻学。（但不代表我文学素养好）</p>
+            <p data-i18n="about.study.p2">虽然对前端很感兴趣，但是自从用上了Vibe Code工具后很少自己动脑写代码了。</p>
+            <p data-i18n="about.study.p3">但是仍然保持学习中！正在学习Javascript和Dart，PHP。</p>
+          </fieldset>
+          <fieldset>
+            <legend data-i18n="about.eat.title">吃什么？</legend>
+            <p data-i18n="about.eat.p1">喜欢吃火锅（潮汕火锅），烧烤（锦州烧烤）</p>
+            <p data-i18n="about.eat.p2">不喜欢吃辣（但偶尔会吃一点点）</p>
+            <p data-i18n="about.eat.p3">喜欢吃面条，尤其是牛杂或者羊杂面</p>
+            <p data-i18n="about.eat.p4">屏幕前的你，要好好吃饭！</p>
+
+          </fieldset>
+          <div class="about-tags">
+            <span class="about-tag" onclick="toggleTooltip(this)">
+              <span data-i18n="about.tag1">音游爱好者</span>
+              <div role="tooltip" class="is-top is-right" data-i18n="about.tooltip1">但是RKS只有13</div>
+            </span>
+            <span class="about-tag" onclick="toggleTooltip(this)">
+              <span data-i18n="about.tag2">个人开发者</span>
+              <div role="tooltip" class="is-top is-right" data-i18n="about.tooltip2">写的屎山</div>
+            </span>
+            <span class="about-tag" onclick="toggleTooltip(this)">
+              <span data-i18n="about.tag3">设计爱好者</span>
+              <div role="tooltip" class="is-top is-left" data-i18n="about.tooltip3">丑的一批，不如不做设计</div>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="status-bar">
+        <p class="status-bar-field" data-i18n="about.status">就绪</p>
+        <p class="status-bar-field">Gaoice</p>
+      </div>
+      <div class="window-resize-handle"></div>
+    </div>
+
+    <!-- ===== 窗口：我的项目 ===== -->
+    <div class="window glass window-show" id="window-projects" style="max-width: 760px; width: 760px;">
+      <div class="title-bar">
+        <div class="title-bar-text" data-i18n="projects.title">我的项目 - Projects</div>
+        <div class="title-bar-controls">
+          <button aria-label="Minimize" onclick="minimizeWindow('window-projects')"></button>
+          <button aria-label="Maximize"></button>
+          <button aria-label="Close" onclick="closeWindow('window-projects')"></button>
+        </div>
+      </div>
+      <div class="window-body has-space">
+        <section class="tabs">
+          <menu role="tablist" aria-label="Projects">
+            <button role="tab" aria-controls="tab-phigros" aria-selected="true">Phigros</button>
+            <button role="tab" aria-controls="tab-pgw">Phigros:Glaciaxion World</button>
+          </menu>
+          <article role="tabpanel" id="tab-phigros">
+            <div class="project-card">
+              <!-- 替换为你自己的项目截图 -->
+              <img src="acc-frame.8481679a.webp" alt="Phigros" class="project-img" onerror="this.style.display='none'">
+              <div class="project-body">
+                <h3>Phigros</h3>
+                <p data-i18n="projects.phigros.p1">负责测试，PMT大师赛等部分工作。</p>
+                <p data-i18n="projects.phigros.p2">《Phigros》是由 Pigeon Games（鸽游）开发的节奏类游戏。Pigeon Games 是由初创通过 bilibili 视频网站发起的、由众多节奏类游戏爱好者组成的完全用爱发电的项目组。我们希望 Phigros 新颖的游戏模式和精心制作的插画与关卡可以让你感受到节奏类游戏的魅力。</p>
+                <div class="project-actions">
+                  <a href="https://www.taptap.cn/app/165287" target="_blank"><button class="default" data-i18n="projects.phigros.try">来试试玩玩？</button></a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article role="tabpanel" id="tab-pgw" hidden>
+            <div class="project-card">
+              <img src="https://img-cdn.akass.cn/24/2023/01/63ccf8c8ee02c.png!wp80" alt="Phigros:Glaciaxion World" class="project-img" onerror="this.style.display='none'">
+              <div class="project-body">
+                <h3>Phigros:Glaciaxion World</h3>
+                <p data-i18n="projects.pgw.p1">负责制作官方网站，游戏程序本体，用户界面和视频相关工作。</p>
+                <p class="project-tagline" data-i18n="projects.pgw.tagline">"少年与少女的旅程，将以全新的姿态再次启航——"</p>
+                <p data-i18n="projects.pgw.p2">以"为 Phigros 剧情读者们提供更加生动有趣的剧情"为目的，由 Phigros Chapter1 收藏品与官方小说《Phigros-冰封世界》为原案改编的视觉小说。</p>
+                <p data-i18n="projects.pgw.p3">《Phigros:Glaciaxion World》将由 phigrOS 剧情研究站下属工作室 Starlight Studio 主持制作。</p>
+                <div class="project-actions">
+                  <a href="https://starlightstudio.group/" target="_blank"><button data-i18n="projects.pgw.site">官方网站</button></a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+      <div class="window-resize-handle"></div>
+    </div>
+
+    <!-- ===== 窗口：联系我 ===== -->
+    <div class="window glass window-show" id="window-contact" style="max-width: 520px; width: 520px;">
+      <div class="title-bar">
+        <div class="title-bar-text" data-i18n="contact.title">联系我 - Contact</div>
+        <div class="title-bar-controls">
+          <button aria-label="Minimize" onclick="minimizeWindow('window-contact')"></button>
+          <button aria-label="Maximize"></button>
+          <button aria-label="Close" onclick="closeWindow('window-contact')"></button>
+        </div>
+      </div>
+      <div class="window-body has-space">
+        <fieldset>
+          <legend data-i18n="contact.info">联系方式</legend>
+          <table class="contact-table">
+            <tr>
+              <td class="contact-label" data-i18n="contact.email">邮件</td>
+              <td><a href="mailto:1817165707@qq.com">1817165707@qq.com</a></td>
+            </tr>
+          </table>
+        </fieldset>
+        <fieldset style="margin-top: 12px;">
+          <legend data-i18n="contact.social">社交链接</legend>
+          <table class="contact-table">
+            <tr>
+              <td class="contact-label">Bilibili</td>
+              <td><a href="https://space.bilibili.com/1963534045" target="_blank">Gaoice</a></td>
+            </tr>
+            <tr>
+              <td class="contact-label">Twitter</td>
+              <td><a href="https://twitter.com/Gaoice" target="_blank">@Gaoice</a></td>
+            </tr>
+          </table>
+        </fieldset>
+      </div>
+      <div class="window-resize-handle"></div>
+    </div>
+
+    <!-- ===== 窗口：博客链接 ===== -->
+    <div class="window glass window-show" id="window-blog" style="max-width: 460px; width: 460px;">
+      <div class="title-bar">
+        <div class="title-bar-text" data-i18n="blog.title">博客 - Blog</div>
+        <div class="title-bar-controls">
+          <button aria-label="Minimize" onclick="minimizeWindow('window-blog')"></button>
+          <button aria-label="Maximize"></button>
+          <button aria-label="Close" onclick="closeWindow('window-blog')"></button>
+        </div>
+      </div>
+      <div class="window-body has-space" style="text-align:center;">
+        <p data-i18n="blog.visit">访问我的博客以获取更多内容：</p>
+        <div style="margin: 18px 0;">
+          <a href="https://blog.gaoice.run/" target="_blank"><button class="default" data-i18n="blog.go">前往博客</button></a>
+        </div>
+        <p style="color:#666;" data-i18n="blog.musing">碎碎念罢了！</p>
+      </div>
+      <div class="window-resize-handle"></div>
+    </div>
+
+    <!-- ===== 窗口：音乐 ===== -->
+    <div class="window glass window-show" id="window-music" style="max-width: 380px; width: 380px;">
+      <div class="title-bar">
+        <div class="title-bar-text" data-i18n="music.title">热爱的音乐 - Music</div>
+        <div class="title-bar-controls">
+          <button aria-label="Minimize" onclick="minimizeWindow('window-music')"></button>
+          <button aria-label="Maximize"></button>
+          <button aria-label="Close" onclick="closeWindow('window-music')"></button>
+        </div>
+      </div>
+      <div class="window-body" style="padding:6px; text-align:center;">
+        <iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width="330" height="330" src="https://music.163.com/outchain/player?type=0&id=8137658153&auto=0&height=430"></iframe>
+      </div>
+      <div class="window-resize-handle"></div>
+    </div>
+
+    <!-- ===== 窗口：待办清单 ===== -->
+    <div class="window glass window-show" id="window-todo" style="max-width: 400px; width: 400px;">
+      <div class="title-bar">
+        <div class="title-bar-text" data-i18n="todo.title">待安装的Skill - Todo</div>
+        <div class="title-bar-controls">
+          <button aria-label="Minimize" onclick="minimizeWindow('window-todo')"></button>
+          <button aria-label="Maximize"></button>
+          <button aria-label="Close" onclick="closeWindow('window-todo')"></button>
+        </div>
+      </div>
+      <div class="window-body has-space">
+        <fieldset>
+          <legend data-i18n="todo.skills">Skills</legend>
+          <div class="group" style="padding:8px 4px;">
+            <div>
+              <input type="checkbox" id="todo-cet4" disabled>
+              <label for="todo-cet4">CET-4</label>
+            </div>
+            <div>
+              <input type="checkbox" id="todo-netengineer" disabled>
+              <label for="todo-netengineer" data-i18n="todo.item1">软考-网络中级工程师</label>
+            </div>
+            <div>
+              <input type="checkbox" id="todo-hamradio" disabled>
+              <label for="todo-hamradio" data-i18n="todo.item2">业余无线电执照和能力操作A证</label>
+            </div>
+            <div>
+              <input type="checkbox" id="todo-other" disabled>
+              <label for="todo-other" data-i18n="todo.item3">还有什么东西，想到再说吧</label>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+      <div class="status-bar">
+        <p class="status-bar-field" id="todoStatus" data-i18n="todo.status">4 项待办，0 项已完成</p>
+        <p class="status-bar-field" data-i18n="todo.incomplete">未完成</p>
+      </div>
+      <div class="window-resize-handle"></div>
+    </div>
+  </div>
+
+  <!-- ===== Aero 任务栏 ===== -->
+  <div class="taskbar" id="taskbar" style="display:none;">
+    <div class="taskbar-buttons" id="taskbarButtons">
+      <button class="taskbar-button active" data-window="window-about" onclick="toggleWindow('window-about')" data-i18n="taskbar.about">关于我</button>
+      <button class="taskbar-button" data-window="window-projects" onclick="toggleWindow('window-projects')" data-i18n="taskbar.projects">我的项目</button>
+      <button class="taskbar-button" data-window="window-contact" onclick="toggleWindow('window-contact')" data-i18n="taskbar.contact">联系我</button>
+      <button class="taskbar-button" data-window="window-blog" onclick="toggleWindow('window-blog')" data-i18n="taskbar.blog">博客</button>
+      <button class="taskbar-button" data-window="window-music" onclick="toggleWindow('window-music')" data-i18n="taskbar.music">音乐</button>
+      <button class="taskbar-button" data-window="window-todo" onclick="toggleWindow('window-todo')" data-i18n="taskbar.todo">待办清单</button>
+    </div>
+    <div class="taskbar-center">
+      <span class="taskbar-attribution" id="taskbarAttribution" data-i18n="taskbar.loading">加载中...</span>
+      <button class="taskbar-bg-switch" id="bgSwitchBtn" onclick="toggleBgMode()" title="切换背景模式"><span data-i18n="taskbar.auto">自动</span></button>
+    </div>
+    <div class="taskbar-tray">
+      <span class="taskbar-button icp-button" title="Gaoice Team">Gaoice Team - 2026</span>
+      <button class="taskbar-button icp-button lang-switch" id="langSwitchBtn" onclick="toggleLang()" data-i18n="taskbar.langSwitch">中/EN</button>
+      <a href="https://icp.gov.moe/?keyword=20260590" target="_blank" class="taskbar-button icp-button" title="萌ICP备20260590号">萌ICP备20260590号</a>
+      <div class="taskbar-clock" id="taskbarClock">
+        <span id="clockTime">00:00</span>
+        <span id="clockDate">0000/00/00</span>
+      </div>
+    </div>
+    <div class="taskbar-reflection"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

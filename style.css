@@ -1,0 +1,1283 @@
+/* ============================================
+   Windows 7 Aero Desktop - Gaoice Homepage
+   ============================================ */
+
+/* === 全局重置 === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Segoe UI", "Microsoft YaHei", Tahoma, sans-serif;
+}
+
+/* 覆盖 7.css 的字体变量，优先使用微软雅黑（Windows 7 时代字体） */
+:root {
+  --w7-font: 9pt "Segoe UI", "Microsoft YaHei", "SegoeUI", "Noto Sans", sans-serif;
+}
+
+/* === 桌面 === */
+.desktop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 48px;
+  background: #2b82d0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* === 桌面背景（照片 + 遮罩 + 特效叠加） === */
+
+/* 照片层（平滑高斯模糊）- 使用 fixed 覆盖全视口，延伸到任务栏背后 */
+.desktop-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: background-image 1.5s ease;
+  pointer-events: none;
+  z-index: 0;
+  /* 使用适中的模糊半径 + GPU 渲染，得到平滑的玻璃效果 */
+  filter: blur(4px);
+  will-change: filter;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* 半透明遮罩，保证文字可读性 */
+.desktop-bg::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Gaoice 水印 */
+.desktop-bg::after {
+  content: "";
+  position: absolute;
+  bottom: 20px;
+  right: 30px;
+  width: 180px;
+  height: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 40'%3E%3Ctext x='0' y='28' font-family='Segoe UI, sans-serif' font-size='14' fill='white' fill-opacity='0.35' font-weight='600'%3EGaoice%3C/text%3E%3C/svg%3E") no-repeat;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* === 天气特效叠加层 === */
+.bg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 默认（晴/多云白天） */
+.bg-overlay.default-bg {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(82,148,216,0.30) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 25%, rgba(109,179,240,0.20) 0%, transparent 45%),
+    radial-gradient(ellipse at 15% 55%, rgba(60,126,196,0.20) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(26,107,196,0.15) 0%, rgba(43,130,208,0.10) 35%, rgba(58,146,224,0.05) 100%);
+}
+
+/* ☀️ 晴 */
+.bg-overlay.sunny {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(116,185,255,0.25) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 10%, rgba(255,234,167,0.20) 0%, transparent 30%),
+    radial-gradient(ellipse at 20% 40%, rgba(129,236,236,0.15) 0%, transparent 40%),
+    linear-gradient(180deg, rgba(9,132,227,0.15) 0%, rgba(116,185,255,0.10) 40%, rgba(168,216,234,0.05) 100%);
+}
+.bg-overlay.sunny .sun-glow {
+  position: absolute;
+  top: 30px;
+  left: 48%;
+  width: 130px;
+  height: 130px;
+  background: radial-gradient(circle, rgba(255,234,167,0.35) 0%, rgba(253,203,110,0.20) 30%, transparent 70%);
+  border-radius: 50%;
+  animation: sunGlow 4s ease-in-out infinite;
+}
+@keyframes sunGlow {
+  0%, 100% { box-shadow: 0 0 40px rgba(253,203,110,0.3); transform: scale(1); }
+  50% { box-shadow: 0 0 80px rgba(253,203,110,0.6); transform: scale(1.05); }
+}
+
+/* ☁️ 多云 */
+.bg-overlay.cloudy {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(178,190,195,0.20) 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 30%, rgba(223,230,233,0.15) 0%, transparent 40%),
+    linear-gradient(180deg, rgba(99,110,114,0.20) 0%, rgba(178,190,195,0.15) 50%, rgba(223,230,233,0.08) 100%);
+}
+
+/* 🌧️ 雨 */
+.bg-overlay.rainy {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(74,91,110,0.30) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(45,52,54,0.25) 0%, rgba(99,110,114,0.20) 50%, rgba(127,140,141,0.10) 100%);
+}
+.bg-overlay.rainy .rain-effect {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: linear-gradient(transparent 0%, transparent 60%, rgba(174,214,241,0.12) 60%, rgba(174,214,241,0.12) 100%);
+  background-size: 1px 18px;
+  animation: rain 0.4s linear infinite;
+}
+@keyframes rain {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 18px; }
+}
+
+/* ❄️ 雪 */
+.bg-overlay.snowy {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(160,180,200,0.20) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(176,196,216,0.15) 0%, rgba(212,228,240,0.10) 50%, rgba(232,240,248,0.05) 100%);
+}
+.bg-overlay.snowy .snow-effect {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image:
+    radial-gradient(2px 2px at 10% 10%, rgba(255,255,255,0.7) 50%, transparent 50%),
+    radial-gradient(2px 2px at 30% 25%, rgba(255,255,255,0.5) 50%, transparent 50%),
+    radial-gradient(3px 3px at 50% 50%, rgba(255,255,255,0.6) 50%, transparent 50%),
+    radial-gradient(2px 2px at 70% 15%, rgba(255,255,255,0.5) 50%, transparent 50%),
+    radial-gradient(3px 3px at 90% 40%, rgba(255,255,255,0.7) 50%, transparent 50%),
+    radial-gradient(2px 2px at 20% 70%, rgba(255,255,255,0.4) 50%, transparent 50%),
+    radial-gradient(2px 2px at 60% 80%, rgba(255,255,255,0.5) 50%, transparent 50%),
+    radial-gradient(3px 3px at 85% 75%, rgba(255,255,255,0.4) 50%, transparent 50%);
+  background-size: 200px 200px;
+  animation: snowFall 8s linear infinite;
+}
+@keyframes snowFall {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(200px); }
+}
+
+/* 🌫️ 雾/霾 */
+.bg-overlay.foggy {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(138,143,148,0.20) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 0%, rgba(168,173,179,0.15) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(90,94,99,0.20) 0%, rgba(122,127,132,0.15) 50%, rgba(154,159,164,0.08) 100%);
+}
+
+/* 🌬️ 大风 */
+.bg-overlay.windy {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(122,138,154,0.20) 0%, transparent 55%),
+    radial-gradient(ellipse at 60% 40%, rgba(154,170,186,0.15) 0%, transparent 45%),
+    linear-gradient(180deg, rgba(90,106,122,0.20) 0%, rgba(122,138,154,0.15) 50%, rgba(154,170,186,0.08) 100%);
+}
+
+/* 🌙 夜间 */
+.bg-overlay.night {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(26,42,74,0.40) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 0%, rgba(42,58,90,0.25) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(10,21,37,0.30) 0%, rgba(21,37,64,0.20) 50%, rgba(26,42,74,0.10) 100%);
+}
+.bg-overlay.night .moon {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(circle at 83% 17%, rgba(245,246,250,0.30) 0%, rgba(220,221,225,0.15) 25%, transparent 42%);
+  box-shadow:
+    0 0 30px rgba(245,246,250,0.15) inset,
+    0 0 80px rgba(245,246,250,0.05) inset;
+}
+.bg-overlay.night .stars {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image:
+    radial-gradient(1px 1px at 15% 8%, rgba(255,255,255,0.8) 50%, transparent 50%),
+    radial-gradient(1px 1px at 35% 12%, rgba(255,255,255,0.6) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 55% 5%, rgba(255,255,255,0.8) 50%, transparent 50%),
+    radial-gradient(1px 1px at 78% 10%, rgba(255,255,255,0.6) 50%, transparent 50%),
+    radial-gradient(1px 1px at 90% 22%, rgba(255,255,255,0.7) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 25% 30%, rgba(255,255,255,0.5) 50%, transparent 50%),
+    radial-gradient(1px 1px at 65% 28%, rgba(255,255,255,0.6) 50%, transparent 50%),
+    radial-gradient(1px 1px at 45% 20%, rgba(255,255,255,0.5) 50%, transparent 50%);
+  background-size: 300px 300px;
+}
+
+/* ☁️ 阴天：叠加半透明黑色遮罩使背景变暗 */
+.bg-overlay.cloudy {
+  background: rgba(0,0,0,0.30);
+}
+
+/* === 天气小部件（和风天气） === */
+.gadget-weather {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 340px;
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 2px 16px rgba(0,0,0,0.30);
+  z-index: 2;
+}
+
+.gadget-header {
+  background: linear-gradient(to bottom, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+  padding: 6px 12px;
+  font-size: 13px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  border-bottom: 1px solid rgba(255,255,255,0.10);
+  user-select: none;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.gadget-body {
+  padding: 14px;
+}
+
+.weather-loading, .weather-error {
+  color: rgba(255,255,255,0.6);
+  font-size: 13px;
+  padding: 30px 0;
+  text-align: center;
+}
+
+/* 当前天气 */
+.weather-current {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.weather-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.weather-icon {
+  font-size: 56px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+.weather-temp {
+  font-size: 52px;
+  font-weight: 300;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  letter-spacing: -2px;
+}
+
+.weather-temp::after {
+  content: "\00B0";
+}
+
+.weather-desc {
+  font-size: 15px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.weather-location {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  margin-top: 3px;
+}
+
+.weather-details {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.7);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* 天气分段 */
+.weather-section {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255,255,255,0.10);
+}
+
+.weather-section-title {
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.weather-section-body {
+  font-size: 12px;
+  color: rgba(255,255,255,0.85);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+/* 预报行 */
+.forecast-row {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+.forecast-day {
+  flex: 1;
+  text-align: center;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  padding: 6px 2px;
+}
+
+.forecast-day-name {
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 2px;
+}
+
+.forecast-day-icon {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.forecast-day-temps {
+  font-size: 11px;
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+
+.forecast-day-high {
+  color: #fff;
+}
+
+.forecast-day-low {
+  color: rgba(255,255,255,0.5);
+}
+
+/* 指数网格 */
+.indices-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+}
+
+.index-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  padding: 2px 0;
+}
+
+.index-name {
+  color: rgba(255,255,255,0.5);
+}
+
+.index-level {
+  color: rgba(255,255,255,0.85);
+}
+
+/* 玻璃窗口更透明：能看到背景 */
+.window.glass::before {
+  opacity: 0.30 !important;
+}
+
+/* === Aero Glass 窗口（Flexbox 布局使 body 填充剩余空间） === */
+.desktop > .window {
+  position: absolute !important;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  min-width: 280px;
+  min-height: 120px;
+  /* 初始高度由内容决定，无滚动条 */
+  height: auto;
+}
+
+.desktop > .window > .window-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.window.active {
+  z-index: 100;
+}
+
+/* 窗口整体字号放大 */
+.desktop > .window {
+  font-size: 15px;
+}
+.window-body p,
+.window-body td,
+.window-body li,
+.window-body label,
+.window-body legend {
+  font-size: 15px;
+}
+.title-bar-text {
+  font-size: 13px;
+}
+.status-bar-field {
+  font-size: 12px;
+}
+
+/* 重要：玻璃窗口激活时不覆盖标题栏的玻璃渐变 */
+.window.glass.active > .title-bar,
+.window.glass > .title-bar {
+  /* 更透明、更清澈的标题栏玻璃效果 */
+  background: linear-gradient(135deg, rgba(255,255,255,0.50) 70px, transparent 100px),
+              linear-gradient(225deg, rgba(255,255,255,0.50) 70px, transparent 100px),
+              linear-gradient(
+                  54deg,
+                  rgba(0,0,0,0.04) 0 4%, rgba(255,255,255,0.08) 6% 6%, rgba(0,0,0,0.04) 8% 10%,
+                  rgba(0,0,0,0.04) 15% 16%, rgba(255,255,255,0.06) 17% 18%, rgba(0,0,0,0.04) 23% 24%,
+                  rgba(255,255,255,0.10) 25% 26%, rgba(0,0,0,0.04) 31% 33%,
+                  rgba(0,0,0,0.04) 34% 34.5%, rgba(255,255,255,0.10) 36% 40%,
+                  rgba(0,0,0,0.04) 41% 41.5%, rgba(255,255,255,0.10) 44% 45%,
+                  rgba(255,255,255,0.10) 46% 47%, rgba(0,0,0,0.04) 48% 49%,
+                  rgba(0,0,0,0.04) 50% 50.5%,
+                  rgba(0,0,0,0.04) 56% 56.5%, rgba(255,255,255,0.10) 57% 63%,
+                  rgba(0,0,0,0.04) 67% 69%, rgba(255,255,255,0.10) 69.5% 70%,
+                  rgba(0,0,0,0.04) 73.5% 74%, rgba(255,255,255,0.10) 74.5% 79%,
+                  rgba(0,0,0,0.04) 80% 84%, rgba(255,255,255,0.08) 85% 86%,
+                  rgba(0,0,0,0.04) 87%, rgba(255,255,255,0.06) 90%
+                )
+                left center/100vw 100vh no-repeat fixed;
+  background-attachment: fixed;
+}
+
+/* 非玻璃窗口激活时使用蓝色渐变 */
+.window:not(.glass).active > .title-bar {
+  background: linear-gradient(to right, #0078d7, #1d9bf0) !important;
+}
+
+.window-body.has-space {
+  padding: 12px;
+}
+
+.window.window-show { display: flex; }
+.window.window-hide { display: none; }
+.window.window-minimized { display: none; }
+
+/* === 窗口大小调节手柄 === */
+.window-resize-handle {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 15px;
+  height: 15px;
+  cursor: nwse-resize;
+  z-index: 200;
+}
+
+.window-resize-handle::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid rgba(0,0,0,0.35);
+  border-bottom: 2px solid rgba(0,0,0,0.35);
+}
+
+/* === 关于我内容 === */
+.about-content { padding: 2px; }
+
+.about-header {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.about-avatar {
+  width: 110px;
+  height: 110px;
+  border-radius: 4px;
+  border: 2px solid #b0b0b0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.about-name {
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.about-meta {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.about-quote {
+  border-left: 3px solid #0078d7;
+  padding-left: 10px;
+  font-style: italic;
+  color: #444;
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+.about-content fieldset { margin-bottom: 12px; }
+.about-content fieldset p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.about-tags {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.about-tag {
+  background: linear-gradient(to bottom, #f6f6f6, #e8e8e8);
+  border: 1px solid #c0c0c0;
+  border-radius: 3px;
+  padding: 5px 14px;
+  font-size: 13px;
+  color: #333;
+  box-shadow: inset 0 1px 0 #fff;
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 使用 7.css 的 [role="tooltip"] 样式，仅控制显隐和箭头居中 */
+[role="tooltip"] {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+/* 居中 7.css 的箭头尖头 */
+[role="tooltip"]::before {
+  left: 50% !important;
+  transform: translateX(-50%);
+}
+
+.about-tag.show-tooltip [role="tooltip"] {
+  display: block;
+}
+
+/* === 项目内容 === */
+[role=tabpanel] .project-card {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 12px !important;
+}
+
+[role=tabpanel] .project-img {
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+  border: 1px solid #c0c0c0;
+  border-radius: 2px;
+}
+
+[role=tabpanel] .project-body {
+  min-width: 0;
+}
+
+.project-body h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.project-body p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #333;
+  margin-bottom: 6px;
+}
+
+.project-tagline {
+  font-style: italic;
+  color: #666;
+  border-left: 2px solid #0078d7;
+  padding-left: 8px;
+  margin: 8px 0;
+}
+
+.project-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.project-actions a { text-decoration: none; }
+
+/* === 联系我内容 === */
+.contact-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.contact-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.contact-table tr:last-child td { border-bottom: none; }
+
+.contact-label {
+  width: 80px;
+  color: #555;
+  font-weight: 600;
+}
+
+.contact-table a {
+  color: #0078d7;
+  text-decoration: none;
+}
+
+.contact-table a:hover { text-decoration: underline; }
+
+/* === Aero 任务栏（保持原大小不放大） === */
+.taskbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  background: rgba(20, 30, 48, 0.20);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  z-index: 999;
+  padding: 0 6px;
+  box-shadow: 0 -1px 6px rgba(0,0,0,0.08);
+}
+
+/* 任务栏玻璃光泽 */
+.taskbar-reflection {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.08) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.taskbar-buttons {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+  overflow-x: auto;
+  padding: 0 4px;
+  align-items: center;
+}
+
+.taskbar-button {
+  height: 34px;
+  padding: 3px 12px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #fff;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 50px;
+  max-width: 140px;
+  font-family: "Segoe UI", "Microsoft YaHei", Tahoma, sans-serif;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  transition: background 0.1s;
+}
+
+.taskbar-button:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.taskbar-button.active {
+  background: rgba(255, 255, 255, 0.30);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.taskbar-button.hidden-window {
+  opacity: 0.5;
+}
+
+.taskbar-tray {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-left: 1px solid rgba(255,255,255,0.15);
+  height: 34px;
+  margin-left: 4px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* ICP 备案按钮（任务栏标签样式） */
+.icp-button {
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+  height: 28px !important;
+  max-width: none !important;
+  min-width: unset !important;
+  text-decoration: none !important;
+  color: rgba(255,255,255,0.7) !important;
+  background: rgba(255,255,255,0.08) !important;
+  border-color: rgba(255,255,255,0.10) !important;
+}
+
+.icp-button:hover {
+  color: #fff !important;
+  background: rgba(255,255,255,0.18) !important;
+  border-color: rgba(255,255,255,0.20) !important;
+}
+
+/* 托盘按钮 */
+.tray-button {
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: rgba(255,255,255,0.7);
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s;
+}
+
+.tray-button:hover {
+  background: rgba(255,255,255,0.15);
+  border-color: rgba(255,255,255,0.2);
+  color: #fff;
+}
+
+/* 任务栏中央：背景归属 + 切换按钮 */
+.taskbar-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 0 12px;
+  max-width: 400px;
+  overflow: hidden;
+}
+
+.taskbar-attribution {
+  font-size: 11px;
+  color: rgba(255,255,255,0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: "Segoe UI", "Microsoft YaHei", Tahoma, sans-serif;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.taskbar-bg-switch {
+  height: 26px;
+  padding: 0 8px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 3px;
+  color: rgba(255,255,255,0.85);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: "Segoe UI", "Microsoft YaHei", Tahoma, sans-serif;
+  flex-shrink: 0;
+  transition: background 0.1s;
+}
+.taskbar-bg-switch:hover {
+  background: rgba(255,255,255,0.22);
+}
+
+/* 背景选择面板 */
+.bg-picker-panel {
+  position: fixed;
+  bottom: 56px;
+  width: 280px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: rgba(40,40,40,0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 6px;
+  padding: 8px;
+  z-index: 2000;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.bg-picker-title {
+  font-size: 13px;
+  color: #fff;
+  font-weight: 600;
+  padding: 4px 6px 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  margin-bottom: 6px;
+  font-family: "Segoe UI", "Microsoft YaHei", Tahoma, sans-serif;
+}
+.bg-picker-item {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: rgba(255,255,255,0.85);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  font-family: "Segoe UI", "Microsoft YaHei", Tahoma, sans-serif;
+  transition: background 0.1s;
+}
+.bg-picker-item:hover {
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+}
+.bg-picker-close {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  margin-top: 6px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 4px;
+  color: rgba(255,255,255,0.7);
+  font-size: 11px;
+  cursor: pointer;
+  text-align: center;
+  font-family: "Segoe UI", "Microsoft YaHei", Tahoma, sans-serif;
+}
+.bg-picker-close:hover {
+  background: rgba(255,255,255,0.18);
+  color: #fff;
+}
+
+.taskbar-clock {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+
+#clockTime {
+  font-size: 12px;
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+#clockDate {
+  font-size: 10px;
+  color: rgba(255,255,255,0.7);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+/* === 窗口标题栏拖拽 === */
+.title-bar {
+  cursor: move;
+  user-select: none;
+  min-height: 30px;
+}
+
+.title-bar-text {
+  font-size: 13px;
+}
+
+.title-bar-controls button {
+  cursor: pointer;
+}
+
+/* === 自定义滚动条 === */
+::-webkit-scrollbar { width: 16px; height: 16px; }
+::-webkit-scrollbar-track { background: #f0f0f0; border: 1px solid #c0c0c0; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #e0e0e0, #c0c0c0);
+  border: 1px solid #a0a0a0;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(to bottom, #e8e8e8, #c8c8c8); }
+::-webkit-scrollbar-button { background: #f0f0f0; border: 1px solid #c0c0c0; height: 17px; }
+
+/* ===== Win 7 登录界面 ===== */
+.login-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(4px);
+  z-index: 0;
+  will-change: filter;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.login-glass {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 1;
+}
+
+.login-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+/* 底部系统版本（类似 Win 7 登录界面底部 "Windows 7 Ultimate"） */
+.login-edition {
+  position: fixed;
+  bottom: 24px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: #fff;
+  font-family: "Microsoft YaHei", "Microsoft YaHei Light", "Segoe UI", var(--w7-font), sans-serif;
+  font-size: 40px;
+  font-weight: 400;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  letter-spacing: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.login-edition strong {
+  font-weight: 700;
+}
+
+/* 头像框下方用户名 */
+.login-username {
+  color: #fff;
+  font-family: "Microsoft YaHei", "Microsoft YaHei Light", "Segoe UI", var(--w7-font), sans-serif;
+  font-size: 36px;
+  font-weight: 400;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  letter-spacing: 0.5px;
+  margin-top: -4px;
+}
+
+/* 头像框包裹：frame + avatar 中心对齐 */
+.login-avatar-wrapper {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-avatar-frame {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  object-fit: contain;
+}
+
+/* 头像：中心与头像框中心保持在同一个点上，用户自行调节 width/height 缩放 */
+.login-avatar-img {
+  position: absolute;
+  z-index: 1;
+  object-fit: cover;
+  width: 67%;
+  height: 67%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Win 7 风格登录按钮 */
+.login-btn {
+  font-family: var(--w7-font);
+  font-size: 14px;
+  padding: 7px 32px;
+  min-width: 130px;
+  cursor: pointer;
+  border: 1px solid #7a9cd1;
+  background: linear-gradient(180deg, #eaf3fd 0%, #d4e6fc 50%, #b8d6f5 100%);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 #fff;
+  color: #1a1a1a;
+  user-select: none;
+  outline: none;
+}
+.login-btn:hover {
+  background: linear-gradient(180deg, #f2f9ff 0%, #dfebf7 50%, #c5daf5 100%);
+}
+.login-btn:active {
+  background: linear-gradient(180deg, #c5daf5 0%, #b8d6f5 100%);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.15);
+}
+
+/* 状态区域：按钮 / 进度条 */
+.login-status {
+  text-align: center;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.login-starting-text {
+  color: #fff;
+  font-family: var(--w7-font);
+  font-size: 16px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+}
+
+.login-progress {
+  min-width: 220px;
+}
+
+/* 淡出动画 */
+.login-screen.fade-out {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+
+/* === 移动端适配 === */
+@media (max-width: 768px) {
+  /* 桌面背景：fixed 不随滚动移动，覆盖整个视口 */
+  .desktop-bg {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100vh !important;
+  }
+  /* 桌面：可滚动，不固定高度 */
+  .desktop {
+    position: relative !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    bottom: 40px !important;
+    height: calc(100vh - 40px) !important;
+  }
+
+  /* 窗口：从上到下排列，取消绝对定位 */
+  .desktop > .window {
+    position: relative !important;
+    left: 4px !important;
+    top: auto !important;
+    width: calc(100% - 8px) !important;
+    max-width: 100% !important;
+    min-width: unset !important;
+    margin-bottom: 8px !important;
+    margin-top: 4px !important;
+  }
+  .desktop > .window:first-of-type { margin-top: 8px !important; }
+
+  /* 天气小部件：全宽条，左 Gaoice 右天气图标 */
+  .gadget-weather {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    width: calc(100% - 8px) !important;
+    max-width: 100% !important;
+    min-width: unset !important;
+    margin: 8px auto 4px !important;
+    padding: 6px 12px !important;
+    z-index: 100 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-direction: row !important;
+    background: rgba(0,0,0,0.35) !important;
+    backdrop-filter: blur(4px) !important;
+    border: 1px solid rgba(255,255,255,0.15) !important;
+    border-radius: 6px !important;
+  }
+  /* 左侧 "Gaoice" 文字 */
+  .gadget-weather::before {
+    content: "Gaoice";
+    font-size: 14px;
+    color: #fff;
+    font-weight: 600;
+  }
+  /* 隐藏标题、加载、错误、各信息区块 */
+  .gadget-weather .gadget-header,
+  .gadget-weather .weather-loading,
+  .gadget-weather .weather-error,
+  .gadget-weather .weather-section,
+  .gadget-weather .weather-details,
+  .gadget-weather .weather-desc,
+  .gadget-weather .weather-location {
+    display: none !important;
+  }
+  /* gadget-body 作为右侧自动收缩的 flex 子项 */
+  .gadget-weather .gadget-body {
+    flex: 0 0 auto !important;
+    padding: 0 !important;
+    background: none !important;
+  }
+  .gadget-weather .weather-content {
+    display: block !important;
+    padding: 0 !important;
+    background: none !important;
+    border: none !important;
+  }
+  .gadget-weather .weather-current {
+    padding: 0 !important;
+    background: none !important;
+    border: none !important;
+  }
+  .gadget-weather .weather-main-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  .gadget-weather .weather-icon {
+    font-size: 20px !important;
+  }
+  .gadget-weather .weather-temp {
+    font-size: 14px !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+  }
+
+  /* 任务栏：简化，显示归属 + ICP */
+  .taskbar {
+    height: 40px !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+  .taskbar-buttons { display: none !important; }
+  .taskbar-center {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    max-width: none !important;
+    padding: 0 8px !important;
+    flex-shrink: 1 !important;
+  }
+  .taskbar-attribution {
+    display: none !important;
+  }
+  .taskbar-bg-switch { display: none !important; }
+  .taskbar-tray {
+    border-left: none !important;
+    margin-left: 0 !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    padding: 0 4px !important;
+    width: auto !important;
+  }
+  .tray-button { display: none !important; }
+  .taskbar-clock { display: none !important; }
+  .taskbar-reflection { display: none !important; }
+
+  /* ICP 版权按钮居中放大 */
+  .icp-button {
+    font-size: 12px !important;
+    height: 30px !important;
+    padding: 2px 16px !important;
+  }
+
+  /* 其他移动端调整 */
+  .about-header { flex-direction: column; align-items: center; text-align: center; }
+  .title-bar { cursor: default !important; }
+  .window-resize-handle { display: none !important; }
+
+  /* 项目卡片：移动端上下排列 */
+  [role=tabpanel] .project-card {
+    grid-template-columns: 1fr !important;
+  }
+  [role=tabpanel] .project-img {
+    width: 100% !important;
+    max-width: 300px !important;
+    margin: 0 auto !important;
+  }
+
+  /* 登录界面移动端适配 */
+  .login-avatar-wrapper {
+    width: 160px !important;
+    height: 160px !important;
+  }
+  .login-btn {
+    font-size: 13px !important;
+    padding: 6px 28px !important;
+    min-width: 110px !important;
+  }
+  .login-starting-text {
+    font-size: 14px !important;
+  }
+  .login-progress {
+    min-width: 160px !important;
+  }
+}
